@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sticky.md - AI-Powered Sticky Notes for Mac</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --yellow: #fef08a;
+            --yellow-dark: #fde047;
+            --pink: #fecdd3;
+            --blue: #bfdbfe;
+            --green: #bbf7d0;
+            --purple: #ddd6fe;
+            --orange: #fed7aa;
+            --gray-50: #fafafa;
+            --gray-100: #f4f4f5;
+            --gray-200: #e4e4e7;
+            --gray-600: #52525b;
+            --gray-700: #3f3f46;
+            --gray-800: #27272a;
+            --gray-900: #18181b;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1rem 2rem;
+            background: rgba(250, 250, 250, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--gray-900);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--yellow);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            box-shadow: 2px 2px 0 var(--gray-800);
+        }
+
+        .nav-download {
+            background: var(--gray-900);
+            color: white;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .nav-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8rem 2rem 4rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 100px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray-600);
+            margin-bottom: 2rem;
+            border: 1px solid var(--gray-200);
+        }
+
+        .hero-badge svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        h1 {
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.03em;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #f59e0b, #ef4444, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--gray-600);
+            max-width: 600px;
+            margin-bottom: 3rem;
+        }
+
+        .cta-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .cta-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--gray-900);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.125rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .cta-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        }
+
+        .cta-primary svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .cta-meta {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        .floating-notes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .floating-note {
+            position: absolute;
+            padding: 1rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.1);
+            transform: rotate(var(--rotation));
+            opacity: 0.7;
+        }
+
+        .note-1 { background: var(--yellow); top: 15%; left: 8%; --rotation: -6deg; }
+        .note-2 { background: var(--pink); top: 25%; right: 10%; --rotation: 4deg; }
+        .note-3 { background: var(--blue); bottom: 25%; left: 5%; --rotation: 3deg; }
+        .note-4 { background: var(--green); bottom: 20%; right: 8%; --rotation: -4deg; }
+        .note-5 { background: var(--purple); top: 40%; left: 3%; --rotation: 8deg; }
+        .note-6 { background: var(--orange); top: 50%; right: 5%; --rotation: -5deg; }
+
+        .features {
+            padding: 6rem 2rem;
+            background: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .section-header p {
+            font-size: 1.125rem;
+            color: var(--gray-600);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: var(--gray-50);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid var(--gray-200);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+        }
+
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-icon.yellow { background: var(--yellow); }
+        .feature-icon.pink { background: var(--pink); }
+        .feature-icon.blue { background: var(--blue); }
+        .feature-icon.green { background: var(--green); }
+        .feature-icon.purple { background: var(--purple); }
+        .feature-icon.orange { background: var(--orange); }
+
+        .feature-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-card p {
+            color: var(--gray-600);
+            font-size: 0.9375rem;
+        }
+
+        .llm-section {
+            padding: 6rem 2rem;
+            background: var(--gray-50);
+        }
+
+        .llm-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .llm-text h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .llm-text p {
+            color: var(--gray-600);
+            font-size: 1.125rem;
+            margin-bottom: 2rem;
+        }
+
+        .llm-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .llm-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.625rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            border: 1px solid var(--gray-200);
+        }
+
+        .llm-visual {
+            position: relative;
+        }
+
+        .note-demo {
+            background: var(--yellow);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 8px 8px 0 var(--gray-800);
+            transform: rotate(-2deg);
+        }
+
+        .note-demo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px dashed rgba(0,0,0,0.2);
+        }
+
+        .note-demo-title {
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        .note-demo-model {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            background: rgba(0,0,0,0.1);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .note-demo-content {
+            font-size: 0.9375rem;
+            line-height: 1.7;
+        }
+
+        .note-demo-content code {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(0,0,0,0.1);
+            padding: 0.125rem 0.375rem;
+            border-radius: 4px;
+            font-size: 0.8125rem;
+        }
+
+        .terminal-section {
+            padding: 6rem 2rem;
+            background: var(--gray-900);
+            color: white;
+        }
+
+        .terminal-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .terminal-visual {
+            order: -1;
+        }
+
+        .terminal-window {
+            background: #1a1a1a;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 24px 48px rgba(0,0,0,0.4);
+        }
+
+        .terminal-header {
+            background: #2d2d2d;
+            padding: 0.75rem 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .terminal-dot.red { background: #ff5f57; }
+        .terminal-dot.yellow { background: #febc2e; }
+        .terminal-dot.green { background: #28c840; }
+
+        .terminal-body {
+            padding: 1.25rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8125rem;
+            line-height: 1.8;
+        }
+
+        .terminal-line {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .terminal-prompt {
+            color: #22c55e;
+        }
+
+        .terminal-command {
+            color: #e4e4e7;
+        }
+
+        .terminal-output {
+            color: #a1a1aa;
+            padding-left: 1.5rem;
+        }
+
+        .terminal-text h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .terminal-text p {
+            color: #a1a1aa;
+            font-size: 1.125rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .terminal-features {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .terminal-feature {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #e4e4e7;
+            font-size: 0.9375rem;
+        }
+
+        .terminal-feature svg {
+            width: 20px;
+            height: 20px;
+            color: #22c55e;
+        }
+
+        .cta-section {
+            padding: 8rem 2rem;
+            background: linear-gradient(135deg, var(--yellow) 0%, var(--orange) 50%, var(--pink) 100%);
+            text-align: center;
+        }
+
+        .cta-section h2 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .cta-section p {
+            font-size: 1.25rem;
+            color: var(--gray-700);
+            margin-bottom: 2.5rem;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--gray-900);
+            color: white;
+            padding: 1.25rem 2.5rem;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.25rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .cta-download:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.3);
+        }
+
+        footer {
+            padding: 3rem 2rem;
+            background: var(--gray-900);
+            color: var(--gray-600);
+            text-align: center;
+        }
+
+        footer a {
+            color: var(--gray-600);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            color: white;
+        }
+
+        @media (max-width: 900px) {
+            .llm-content,
+            .terminal-content {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+
+            .terminal-visual {
+                order: 0;
+            }
+
+            .floating-note {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero {
+                padding: 6rem 1.5rem 3rem;
+            }
+
+            .features,
+            .llm-section,
+            .terminal-section,
+            .cta-section {
+                padding: 4rem 1.5rem;
+            }
+
+            .section-header h2,
+            .llm-text h2,
+            .terminal-text h2 {
+                font-size: 2rem;
+            }
+
+            .cta-section h2 {
+                font-size: 2.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-content">
+            <a href="#" class="logo">
+                <span class="logo-icon">S</span>
+                sticky.md
+            </a>
+            <a href="#download" class="nav-download">Download</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="floating-notes">
+            <div class="floating-note note-1">Ask AI...</div>
+            <div class="floating-note note-2">Claude 4</div>
+            <div class="floating-note note-3">$ npm run</div>
+            <div class="floating-note note-4">GPT-4o</div>
+            <div class="floating-note note-5">Ideas</div>
+            <div class="floating-note note-6">Terminal</div>
+        </div>
+
+        <div class="hero-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2C6.477 2 2 6.477 2 12c0 1.821.487 3.53 1.338 5L2.5 21.5l4.5-.838A9.955 9.955 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/>
+            </svg>
+            Native Mac App
+        </div>
+
+        <h1>Sticky notes with<br><span class="gradient-text">superpowers</span></h1>
+
+        <p class="hero-subtitle">
+            The sticky notes app you know and love, now with AI assistants built into every note. Choose your LLM, launch terminals, and get things done.
+        </p>
+
+        <div class="cta-group">
+            <a href="#download" class="cta-primary">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+                </svg>
+                Download for Mac
+            </a>
+            <span class="cta-meta">macOS 12.0 or later &middot; Apple Silicon & Intel</span>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="container">
+            <div class="section-header">
+                <h2>Everything you need in a note</h2>
+                <p>Simple on the surface, powerful underneath. Each sticky note is a tiny workspace.</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon yellow">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                    </div>
+                    <h3>AI in Every Note</h3>
+                    <p>Each sticky note has its own AI assistant. Ask questions, brainstorm ideas, or get help with code right where you work.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon purple">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                        </svg>
+                    </div>
+                    <h3>Choose Your Model</h3>
+                    <p>Pick from GPT-4o, Claude, Gemini, Llama, and more. Different notes can use different models based on your needs.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon green">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="4 17 10 11 4 5"/>
+                            <line x1="12" y1="19" x2="20" y2="19"/>
+                        </svg>
+                    </div>
+                    <h3>Embedded Terminals</h3>
+                    <p>Launch a terminal directly from any note. Run commands, scripts, and see output without leaving your workspace.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon blue">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <path d="M12 18v-6"/>
+                            <path d="m9 15 3 3 3-3"/>
+                        </svg>
+                    </div>
+                    <h3>Markdown Native</h3>
+                    <p>Write in markdown with live preview. Format code, add links, create lists&mdash;your notes look beautiful.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon pink">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/>
+                            <path d="M3 9h18"/>
+                            <path d="M9 21V9"/>
+                        </svg>
+                    </div>
+                    <h3>Native Mac Experience</h3>
+                    <p>Built specifically for macOS. Fast, lightweight, and feels right at home on your desktop. Works offline too.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon orange">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <h3>Privacy First</h3>
+                    <p>Your notes stay on your Mac. Use your own API keys. No accounts, no cloud sync you didn't ask for, no tracking.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="llm-section">
+        <div class="container">
+            <div class="llm-content">
+                <div class="llm-text">
+                    <h2>Your favorite AI, your way</h2>
+                    <p>Bring your own API keys and switch between models whenever you want. Use Claude for writing, GPT-4o for code, or run local models for privacy.</p>
+
+                    <div class="llm-list">
+                        <span class="llm-tag">Claude Opus</span>
+                        <span class="llm-tag">Claude Sonnet</span>
+                        <span class="llm-tag">GPT-4o</span>
+                        <span class="llm-tag">GPT-4 Turbo</span>
+                        <span class="llm-tag">Gemini Pro</span>
+                        <span class="llm-tag">Llama 3</span>
+                        <span class="llm-tag">Mistral</span>
+                        <span class="llm-tag">Ollama</span>
+                    </div>
+                </div>
+
+                <div class="llm-visual">
+                    <div class="note-demo">
+                        <div class="note-demo-header">
+                            <span class="note-demo-title">Code Review Notes</span>
+                            <span class="note-demo-model">claude-sonnet</span>
+                        </div>
+                        <div class="note-demo-content">
+                            <strong>Q:</strong> Explain this regex pattern<br><br>
+                            <code>^(?=.*[A-Z])(?=.*\d).{8,}$</code><br><br>
+                            <strong>A:</strong> This validates passwords: at least 8 chars, one uppercase, one digit. The <code>?=</code> are lookaheads that check conditions without consuming characters.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="terminal-section">
+        <div class="container">
+            <div class="terminal-content">
+                <div class="terminal-text">
+                    <h2>Terminal at your fingertips</h2>
+                    <p>Launch terminals directly from your notes. Perfect for dev workflows&mdash;run scripts, check logs, or manage services without switching apps.</p>
+
+                    <div class="terminal-features">
+                        <div class="terminal-feature">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            Run commands inline or in a separate pane
+                        </div>
+                        <div class="terminal-feature">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            Full terminal emulation with color support
+                        </div>
+                        <div class="terminal-feature">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            Ask AI to explain command output
+                        </div>
+                        <div class="terminal-feature">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                            Save frequently used commands as snippets
+                        </div>
+                    </div>
+                </div>
+
+                <div class="terminal-visual">
+                    <div class="terminal-window">
+                        <div class="terminal-header">
+                            <span class="terminal-dot red"></span>
+                            <span class="terminal-dot yellow"></span>
+                            <span class="terminal-dot green"></span>
+                        </div>
+                        <div class="terminal-body">
+                            <div class="terminal-line">
+                                <span class="terminal-prompt">~</span>
+                                <span class="terminal-command">npm run build</span>
+                            </div>
+                            <div class="terminal-output">Building for production...</div>
+                            <div class="terminal-output">Done in 2.4s</div>
+                            <br>
+                            <div class="terminal-line">
+                                <span class="terminal-prompt">~</span>
+                                <span class="terminal-command">git status</span>
+                            </div>
+                            <div class="terminal-output">On branch main</div>
+                            <div class="terminal-output">nothing to commit, working tree clean</div>
+                            <br>
+                            <div class="terminal-line">
+                                <span class="terminal-prompt">~</span>
+                                <span class="terminal-command" style="animation: blink 1s infinite;">_</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section" id="download">
+        <div class="container">
+            <h2>Ready to try sticky.md?</h2>
+            <p>Download now and transform how you take notes, code, and think.</p>
+            <a href="#" class="cta-download">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+                </svg>
+                Download for Mac
+            </a>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 sticky.md &middot; <a href="#">Privacy</a> &middot; <a href="#">Terms</a></p>
+    </footer>
+
+    <style>
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+    </style>
+</body>
+</html>
